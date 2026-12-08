@@ -8,15 +8,19 @@
 
 ## 界面预览
 
-### 首页瀑布流封面评分 + 悬停拆解卡片（自动抑制 YouTube 小窗播放）
+### 1. 瀑布流封面批量打分 + 悬停拆解卡片（自动抑制 YouTube 小窗播放）
 
 ![YouTube 瀑布流悬停拆解卡](docs/preview-popover.png)
 
-### 首页瀑布流多视频对比 + 底部控制条
+### 2. 瀑布流多视频横向评分 + 底部控制条
 
 ![YouTube 瀑布流多视频评分](docs/preview-waterfall.png)
 
-### 权重与预设配置弹窗（支持浅色 / 深色自动适配）
+### 3. 搜索结果页 + 展开全部 13 项加权维度拆解
+
+![YouTube 搜索页 13 维度全展开拆解](docs/preview-search-expanded.png)
+
+### 4. 权重与预设配置弹窗（支持浅色 / 深色自动适配）
 
 <img src="docs/preview-popup.png" alt="配置与权重弹窗" width="380" />
 
