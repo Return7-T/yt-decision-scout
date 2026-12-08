@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT Decision Scout</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hdr">
+      <div class="hdr-left">
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="9" r="6.5" />
+            <circle cx="9" cy="9" r="2.7" />
+            <line x1="9" y1="9" x2="13.6" y2="4.4" />
+          </svg>
+        </div>
+        <div>
+          <h1>YT Decision Scout</h1>
+          <p>Gemini Decision 1 · 零下载选片评分</p>
+        </div>
+      </div>
+      <span id="key-badge" class="status-pill warn">未配置 Key</span>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="weights" role="tab">维度与权重</button>
+      <button class="tab" data-tab="api" role="tab">接口与扫描</button>
+    </nav>
+
+    <!-- Tab 1: Weights & Presets -->
+    <section id="tab-weights" class="panel active">
+      <div class="section-block">
+        <div class="sec-head">
+          <h2>评分预设</h2>
+          <span class="sec-meta">调权重零费用实时重算</span>
+        </div>
+        <div class="presets" id="preset-list"></div>
+      </div>
+
+      <div id="dim-groups" class="dim-groups"></div>
+
+      <!-- Add Custom Dimension -->
+      <div class="section-block">
+        <div class="sec-head">
+          <h2>添加自定义评判维度</h2>
+          <span class="sec-meta">是非题</span>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="custom-label">维度短名</label>
+            <input id="custom-label" type="text" placeholder="例如：含中文实测" maxlength="12" />
+          </div>
+          <div class="field field-wt">
+            <label for="custom-weight">权重</label>
+            <input id="custom-weight" type="number" value="12" min="-30" max="30" />
+          </div>
+        </div>
+        <div class="field" style="margin-top: 8px;">
+          <label for="custom-inst">模型评判指令</label>
+          <textarea id="custom-inst" rows="2" placeholder="描述你想让模型判断的具体条件"></textarea>
+        </div>
+        <div class="btn-row">
+          <button id="btn-add-custom" class="btn-primary">添加维度</button>
+          <button id="btn-reset-weights" class="btn-ghost">恢复默认权重</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: API & Scan Settings -->
+    <section id="tab-api" class="panel">
+      <div class="section-block">
+        <div class="sec-head">
+          <h2>Google AI Studio 密钥</h2>
+          <a class="link-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">获取免费 Key</a>
+        </div>
+        <div class="field">
+          <label for="api-key-input">Gemini API Key</label>
+          <div class="key-row">
+            <input id="api-key-input" type="password" placeholder="粘贴你的 AIza... 密钥" autocomplete="off" />
+            <button id="btn-toggle-key" class="btn-icon" title="显示或隐藏密钥" aria-label="显示或隐藏密钥">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z" />
+                <circle cx="8" cy="8" r="1.8" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-save-key" class="btn-primary">保存密钥</button>
+          <button id="btn-test-key" class="btn-secondary">测试连通性</button>
+        </div>
+        <div id="test-result" class="test-msg"></div>
+        <p class="helper-text">仅保存在本机 <code>chrome.storage.local</code>，直连 Google 官方接口。</p>
+      </div>
+
+      <div class="section-block">
+        <div class="sec-head">
+          <h2>扫描与成本控制</h2>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="s-label">视频抽帧分辨率</div>
+            <div class="s-sub">推荐 low，16 分钟约 7 分钱</div>
+          </div>
+          <select id="sel-res">
+            <option value="low">low（推荐）</option>
+            <option value="medium">medium（高清）</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="s-label">单条时长上限</div>
+            <div class="s-sub">防止超过 256K 窗口</div>
+          </div>
+          <div class="num-ctrl">
+            <input id="rng-max-min" class="range" type="range" min="15" max="42" value="38" />
+            <span id="val-max-min">38m</span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="s-label">并发扫描数</div>
+            <div class="s-sub">点扫本屏时同时发出的请求数</div>
+          </div>
+          <div class="num-ctrl">
+            <input id="rng-conc" class="range" type="range" min="1" max="6" value="3" />
+            <span id="val-conc">3</span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="s-label">滚动自动扫描</div>
+            <div class="s-sub">默认关闭，避免额外消耗额度</div>
+          </div>
+          <label class="switch">
+            <input id="chk-auto" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="sec-head">
+          <h2>本地缓存</h2>
+        </div>
+        <div class="cache-row">
+          <span id="cache-summary" class="cache-text">已缓存 0 条 · 累计 ¥0.00</span>
+          <button id="btn-clear-cache" class="btn-danger">清空缓存</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="shared/config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
